@@ -1,4 +1,5 @@
 import type { AST } from "yaml-eslint-parser";
+import { getStaticYAMLValue } from "yaml-eslint-parser";
 import { createRule } from "../utils/index.js";
 
 export default createRule("no-trailing-zeros", {
@@ -27,6 +28,12 @@ export default createRule("no-trailing-zeros", {
         if (node.style !== "plain") {
           return;
         } else if (typeof node.value !== "number") {
+          return;
+        } else if (
+          node.parent.type === "YAMLWithMeta" &&
+          typeof getStaticYAMLValue(node.parent) !== "number"
+        ) {
+          // A tag such as `!!str` makes the scalar something other than a number.
           return;
         }
 

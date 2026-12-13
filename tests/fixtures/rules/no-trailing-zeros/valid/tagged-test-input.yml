@@ -1,0 +1,5 @@
+# {"options": []}
+a: !!str 1.50
+b: !!str 1.0
+c: !custom 1.50
+d: !<tag:yaml.org,2002:str> 2.0e10
