@@ -54,13 +54,13 @@ export default function renderRulesTableContent(
 
   // -----------------------------------------------------------------------------
   let rulesTableContent = `
-#${"#".repeat(categoryLevel)} YAML Rules
-
 Category emojis:
 
 ${Object.entries(categoryEmojis)
   .map(([category, emoji]) => `- ${emoji} - ${category}`)
   .join("\n")}
+
+#${"#".repeat(categoryLevel)} YAML Rules
 
 | Rule ID | Description | Fixable | Configurations |
 |:--------|:------------|:-------:|:--------------:|

@@ -217,18 +217,17 @@ Following the steps in their help document, you can add YAML files to the scope 
 
 <!--RULES_SECTION_START-->
 
-The `--fix` option on the [command line](https://eslint.org/docs/user-guide/command-line-interface#fixing-problems) automatically fixes problems reported by rules which have a wrench :wrench: below.  
-The rules with the following star :star: are included in the config.
+The `--fix` option on the [command line](https://eslint.org/docs/user-guide/command-line-interface#fixing-problems) automatically fixes problems reported by rules which have a wrench :wrench: below.
 
 <!--RULES_TABLE_START-->
-
-### YAML Rules
 
 Category emojis:
 
 - :star: - recommended
 - :star2: - standard
 - :art: - stylistic
+
+### YAML Rules
 
 | Rule ID | Description | Fixable | Configurations |
 |:--------|:------------|:-------:|:--------------:|
