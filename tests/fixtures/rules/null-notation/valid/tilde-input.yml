@@ -1,0 +1,7 @@
+# {"options": [{"prefer": "~"}]}
+~: &n ~
+alias: *n
+empty:
+strings: ["null", 'Null', "NULL", nUll]
+tags: [!!null null, !!str NULL, !custom Null]
+collection: !custom [{null: [Null, NULL]}]
