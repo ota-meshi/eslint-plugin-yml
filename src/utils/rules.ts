@@ -26,6 +26,7 @@ import noMultipleEmptyLines from "../rules/no-multiple-empty-lines.ts";
 import noTabIndent from "../rules/no-tab-indent.ts";
 import noTrailingSpaces from "../rules/no-trailing-spaces.ts";
 import noTrailingZeros from "../rules/no-trailing-zeros.ts";
+import nullNotation from "../rules/null-notation.ts";
 import plainScalar from "../rules/plain-scalar.ts";
 import quotes from "../rules/quotes.ts";
 import requireStringKey from "../rules/require-string-key.ts";
@@ -59,6 +60,7 @@ export const rules = [
   noTabIndent,
   noTrailingSpaces,
   noTrailingZeros,
+  nullNotation,
   plainScalar,
   quotes,
   requireStringKey,
