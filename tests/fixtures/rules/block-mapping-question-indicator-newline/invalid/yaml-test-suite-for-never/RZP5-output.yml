@@ -5,7 +5,8 @@ b: plain
  value  # lala
 c  : #lala
   d
-? - seq1
+? # lala
+ - seq1
 : # lala
  - #lala
   seq2
