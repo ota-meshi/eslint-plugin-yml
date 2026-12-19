@@ -1,5 +1,7 @@
 # block-mapping-colon-indicator-newline/invalid/yaml-test-suite-for-never/Q9WF-input.yaml
 { first: Sammy, last: Sosa }:
 # Statistics:
-  hr: 65
-  avg: 0.278
+  hr:  # Home runs
+     65
+  avg: # Average
+   0.278

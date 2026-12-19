@@ -3,7 +3,8 @@ a: "double
   quotes" # lala
 b: plain
  value  # lala
-c  : d
+c  : #lala
+  d
 ? # lala
  - seq1
 : # lala
