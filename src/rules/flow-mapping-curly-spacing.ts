@@ -133,6 +133,8 @@ export default createRule("flow-mapping-curly-spacing", {
       requireSpaceAfter: "A space is required after '{{token}}'.",
       unexpectedSpaceBefore: "There should be no space before '{{token}}'.",
       unexpectedSpaceAfter: "There should be no space after '{{token}}'.",
+      unexpectedSpaceAfterBeforeComment:
+        "There should be only one space after '{{token}}' before a comment.",
       requiredSpaceInEmptyObject: "A space is required in empty flow mapping.",
       unexpectedSpaceInEmptyObject:
         "There should be no space in empty flow mapping.",
@@ -158,16 +160,23 @@ export default createRule("flow-mapping-curly-spacing", {
       const nextToken = sourceCode.getTokenAfter(token, {
         includeComments: true,
       })!;
+      const beforeComment = isCommentToken(nextToken);
 
       context.report({
         node,
         loc: { start: token.loc.end, end: nextToken.loc.start },
-        messageId: "unexpectedSpaceAfter",
+        messageId: beforeComment
+          ? "unexpectedSpaceAfterBeforeComment"
+          : "unexpectedSpaceAfter",
         data: {
           token: token.value,
         },
         fix(fixer) {
-          return fixer.removeRange([token.range[1], nextToken.range[0]]);
+          // A comment must be separated from the brace by whitespace,
+          // so keep exactly one space before it.
+          return beforeComment
+            ? fixer.replaceTextRange([token.range[1], nextToken.range[0]], " ")
+            : fixer.removeRange([token.range[1], nextToken.range[0]]);
         },
       });
     }
@@ -258,7 +267,15 @@ export default createRule("flow-mapping-curly-spacing", {
         if (options.isOpeningCurlyBraceMustBeSpaced(spaced, second)) {
           if (!firstSpaced) reportRequiredBeginningSpace(node, openingToken);
         } else {
-          if (firstSpaced && second.type !== "Line")
+          if (
+            firstSpaced &&
+            // A single space before a comment is required by YAML.
+            !(
+              isCommentToken(second) &&
+              sourceCode.text.slice(openingToken.range[1], second.range[0]) ===
+                " "
+            )
+          )
             reportNoBeginningSpace(node, openingToken);
         }
       }
@@ -269,7 +286,8 @@ export default createRule("flow-mapping-curly-spacing", {
         if (options.isClosingCurlyBraceMustBeSpaced(spaced, penultimate)) {
           if (!lastSpaced) reportRequiredEndingSpace(node, closingToken);
         } else {
-          if (lastSpaced) reportNoEndingSpace(node, closingToken);
+          if (lastSpaced && !isCommentToken(penultimate))
+            reportNoEndingSpace(node, closingToken);
         }
       }
     }

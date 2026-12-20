@@ -1,6 +1,6 @@
 [
   {
-    "message": "There should be no space after '['.",
+    "message": "There should be only one space after '[' before a comment.",
     "line": 9,
     "column": 15
   }

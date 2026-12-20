@@ -1,6 +1,6 @@
 import type { AST } from "yaml-eslint-parser";
 import { createRule } from "../utils/index.js";
-import { isTokenOnSameLine } from "../utils/ast-utils.js";
+import { isCommentToken, isTokenOnSameLine } from "../utils/ast-utils.js";
 
 interface Schema1 {
   singleValue?: boolean;
@@ -40,6 +40,8 @@ export default createRule("flow-sequence-bracket-spacing", {
     ],
     messages: {
       unexpectedSpaceAfter: "There should be no space after '{{tokenValue}}'.",
+      unexpectedSpaceAfterBeforeComment:
+        "There should be only one space after '{{tokenValue}}' before a comment.",
       unexpectedSpaceBefore:
         "There should be no space before '{{tokenValue}}'.",
       missingSpaceAfter: "A space is required after '{{tokenValue}}'.",
@@ -102,17 +104,26 @@ export default createRule("flow-sequence-bracket-spacing", {
      * @param token The token to use for the report.
      */
     function reportNoBeginningSpace(node: AST.YAMLNode, token: AST.Token) {
-      const nextToken = sourceCode.getTokenAfter(token)!;
+      const nextToken = sourceCode.getTokenAfter(token, {
+        includeComments: true,
+      })!;
+      const beforeComment = isCommentToken(nextToken);
 
       context.report({
         node,
         loc: { start: token.loc.end, end: nextToken.loc.start },
-        messageId: "unexpectedSpaceAfter",
+        messageId: beforeComment
+          ? "unexpectedSpaceAfterBeforeComment"
+          : "unexpectedSpaceAfter",
         data: {
           tokenValue: token.value,
         },
         fix(fixer) {
-          return fixer.removeRange([token.range[1], nextToken.range[0]]);
+          // A comment must be separated from the bracket by whitespace,
+          // so keep exactly one space before it.
+          return beforeComment
+            ? fixer.replaceTextRange([token.range[1], nextToken.range[0]], " ")
+            : fixer.removeRange([token.range[1], nextToken.range[0]]);
         },
       });
     }
@@ -218,7 +229,14 @@ export default createRule("flow-sequence-bracket-spacing", {
           if (!sourceCode.isSpaceBetween(first, second))
             reportRequiredBeginningSpace(node, first);
         } else {
-          if (sourceCode.isSpaceBetween(first, second))
+          if (
+            sourceCode.isSpaceBetween(first, second) &&
+            // A single space before a comment is required by YAML.
+            !(
+              isCommentToken(second) &&
+              sourceCode.text.slice(first.range[1], second.range[0]) === " "
+            )
+          )
             reportNoBeginningSpace(node, first);
         }
       }
@@ -228,7 +246,10 @@ export default createRule("flow-sequence-bracket-spacing", {
           if (!sourceCode.isSpaceBetween(penultimate, last))
             reportRequiredEndingSpace(node, last);
         } else {
-          if (sourceCode.isSpaceBetween(penultimate, last))
+          if (
+            !isCommentToken(penultimate) &&
+            sourceCode.isSpaceBetween(penultimate, last)
+          )
             reportNoEndingSpace(node, last);
         }
       }

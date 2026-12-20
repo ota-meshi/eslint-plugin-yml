@@ -1,0 +1,7 @@
+[
+  {
+    "message": "There should be only one space after '{' before a comment.",
+    "line": 2,
+    "column": 2
+  }
+]
