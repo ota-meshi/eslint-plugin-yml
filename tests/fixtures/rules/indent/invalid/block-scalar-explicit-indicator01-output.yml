@@ -1,0 +1,7 @@
+# indent/invalid/block-scalar-explicit-indicator01-input.yml
+a:
+    b: |2
+      text
+c:
+ d: >2
+   text

@@ -829,15 +829,14 @@ export default createRule("indent", {
         expectedIndent: number,
       ) {
         if (scalarNode.indent != null) {
+          lineIndent.indentBlockScalar = {
+            node: scalarNode,
+          };
           if (lineIndent.expectedIndent < lineIndent.actualIndent) {
             // no check
             lineIndent.expectedIndent = lineIndent.actualIndent;
             return;
           }
-
-          lineIndent.indentBlockScalar = {
-            node: scalarNode,
-          };
         }
         const firstLineActualIndent = lineIndent.actualIndent;
 
@@ -1010,8 +1009,25 @@ export default createRule("indent", {
         const li = lineIndents[lineIndex];
         if (li?.indentBlockScalar) {
           const blockLiteral = li.indentBlockScalar.node;
-          const diff = li.expectedIndent - li.actualIndent;
           const mark = sourceCode.getFirstToken(blockLiteral);
+          const parentToken = sourceCode.getTokenBefore(
+            mark,
+            (token) => isColon(token) || isHyphen(token) || isQuestion(token),
+          );
+          const parentLine =
+            parentToken && lineIndents[parentToken.loc.start.line];
+          if (
+            parentLine &&
+            parentLine.expectedIndent !== parentLine.actualIndent
+          ) {
+            // The content indentation of a block scalar with an explicit
+            // indentation indicator is relative to its parent node.
+            // Shifting the parent line without shifting the content lines
+            // by the same amount would change the scalar value or make
+            // the document invalid, so do not autofix in that case.
+            return null;
+          }
+          const diff = li.expectedIndent - li.actualIndent;
           const num = /\d+/u.exec(mark.value)?.[0];
           if (num != null) {
             const newIndent = Number(num) + diff;

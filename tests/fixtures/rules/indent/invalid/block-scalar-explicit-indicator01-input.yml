@@ -1,0 +1,7 @@
+# {"options":[2]}
+a:
+    b: |2
+      text
+c:
+ d: >2
+   text
