@@ -1,0 +1,9 @@
+# key-spacing/invalid/comment-explicit-key01-input.yaml
+---
+{ ? a # c
+: 1 }
+---
+{
+  ? a # c
+  : 1
+}

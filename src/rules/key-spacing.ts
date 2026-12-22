@@ -5,7 +5,7 @@
 import type { AST } from "yaml-eslint-parser";
 import type { RuleListener, RuleContext } from "../types.js";
 import { createRule } from "../utils/index.js";
-import { isColon, isQuestion } from "../utils/ast-utils.js";
+import { isColon, isCommentToken, isQuestion } from "../utils/ast-utils.js";
 
 //------------------------------------------------------------------------------
 // Helpers
@@ -495,6 +495,11 @@ function create(context: RuleContext): RuleListener {
     ) {
       return;
     }
+    // Report, but do not autofix, when the fix would move a value into a comment
+    // or remove the space YAML needs before a comment.
+    const keepsComment =
+      (side === "key" && isCommentToken(tokenBeforeColon)) ||
+      (side === "value" && expected === 0 && isCommentToken(tokenAfterColon));
     const { locStart, locEnd, missingLoc } =
       side === "key"
         ? {
@@ -525,27 +530,29 @@ function create(context: RuleContext): RuleListener {
       data: {
         key: getKey(property),
       },
-      fix(fixer) {
-        if (diff > 0) {
-          // Remove whitespace
-          if (side === "key") {
-            return fixer.removeRange([
-              tokenBeforeColon.range[1],
-              tokenBeforeColon.range[1] + diff,
-            ]);
-          }
-          return fixer.removeRange([
-            tokenAfterColon.range[0] - diff,
-            tokenAfterColon.range[0],
-          ]);
-        }
-        const spaces = " ".repeat(-diff);
-        // Add whitespace
-        if (side === "key") {
-          return fixer.insertTextAfter(tokenBeforeColon, spaces);
-        }
-        return fixer.insertTextBefore(tokenAfterColon, spaces);
-      },
+      fix: keepsComment
+        ? null
+        : (fixer) => {
+            if (diff > 0) {
+              // Remove whitespace
+              if (side === "key") {
+                return fixer.removeRange([
+                  tokenBeforeColon.range[1],
+                  tokenBeforeColon.range[1] + diff,
+                ]);
+              }
+              return fixer.removeRange([
+                tokenAfterColon.range[0] - diff,
+                tokenAfterColon.range[0],
+              ]);
+            }
+            const spaces = " ".repeat(-diff);
+            // Add whitespace
+            if (side === "key") {
+              return fixer.insertTextAfter(tokenBeforeColon, spaces);
+            }
+            return fixer.insertTextBefore(tokenAfterColon, spaces);
+          },
     });
   }
 
