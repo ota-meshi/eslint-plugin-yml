@@ -1,0 +1,21 @@
+# {}
+empty:
+anchor: &empty
+tag: !!null
+sequence:
+  -
+  - &n null
+  - *n
+strings: ["~", 'Null', "NULL", 'null', nUll, ~~]
+literal: |
+  ~
+folded: >
+  NULL
+tags: [!!null Null, !!str ~, !custom NULL, ! ~, &t !!null ~, *t]
+collection: !custom {~: [Null, {key: &v NULL}]}
+nested: !!seq [~, NULL] # ~
+---
+?
+: value
+---
+---

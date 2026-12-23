@@ -1,0 +1,4 @@
+# null-notation/invalid/tilde-input.yml
+one:
+two: ~
+three: ~
