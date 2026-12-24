@@ -1,0 +1,22 @@
+[
+  {
+    "message": "Expected indentation of 1 spaces but found 2 spaces.",
+    "line": 7,
+    "column": 2
+  },
+  {
+    "message": "Expected indentation of 2 spaces but found 3 spaces.",
+    "line": 8,
+    "column": 1
+  },
+  {
+    "message": "Expected indentation of 0 spaces but found 2 spaces.",
+    "line": 10,
+    "column": 1
+  },
+  {
+    "message": "Expected indentation of 0 spaces but found 2 spaces.",
+    "line": 11,
+    "column": 1
+  }
+]
