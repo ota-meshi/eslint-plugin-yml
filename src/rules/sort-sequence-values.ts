@@ -217,6 +217,11 @@ function buildValidatorFromType(
       return compareText([aVal, bVal]);
     }
     const type = getYAMLPrimitiveType(aVal);
+    if (type === "number" && (Number.isNaN(aVal) || Number.isNaN(bVal))) {
+      // NaN (`.nan`) is not comparable with any number, so it has no order.
+      // Treating it as misordered would make the bubble sort never terminate.
+      return true;
+    }
     if (type && type === getYAMLPrimitiveType(bVal)) {
       return compareValue([aVal, bVal]);
     }
