@@ -62,6 +62,19 @@ items:
           plugins: { yml: plugin },
           language: "yml/yaml",
         },
+        {
+          // `.nan` cannot be ordered, so it must not hang the rule.
+          code: `
+- .nan
+- 1
+- .nan
+- 0
+`,
+          options: [{ pathPattern: "^$", order: { type: "asc" } }],
+          // @ts-expect-error -- type bug?
+          plugins: { yml: plugin },
+          language: "yml/yaml",
+        },
       ],
       invalid: [
         {
