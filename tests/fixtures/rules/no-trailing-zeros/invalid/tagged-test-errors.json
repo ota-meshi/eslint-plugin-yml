@@ -1,0 +1,7 @@
+[
+  {
+    "message": "Trailing zeros are not allowed, fix to `1.5`.",
+    "line": 2,
+    "column": 12
+  }
+]

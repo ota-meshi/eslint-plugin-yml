@@ -1,0 +1,3 @@
+# no-trailing-zeros/invalid/tagged-test-input.yml
+a: !!float 1.5
+b: !!str 1.50

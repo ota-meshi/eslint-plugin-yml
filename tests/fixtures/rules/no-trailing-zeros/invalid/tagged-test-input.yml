@@ -1,0 +1,3 @@
+# {"options": []}
+a: !!float 1.50
+b: !!str 1.50
