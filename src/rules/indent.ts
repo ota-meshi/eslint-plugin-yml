@@ -266,11 +266,19 @@ export default createRule("indent", {
     function calcMappingPairValueIndent(
       node: AST.YAMLWithMeta | AST.YAMLContent,
       indent: number,
+      indicator: YAMLToken,
     ) {
       if (indentBlockSequences) {
         return indent;
       }
-      if (node.type === "YAMLSequence" && node.style === "block") {
+      if (
+        node.type === "YAMLSequence" &&
+        node.style === "block" &&
+        // The entries have to be aligned with the first one.
+        // | ? - a
+        // |   - b
+        node.loc.start.line !== indicator.loc.start.line
+      ) {
         return 0;
       }
       return indent;
@@ -373,6 +381,7 @@ export default createRule("indent", {
               calcMappingPairValueIndent(
                 node.key,
                 calcIndicatorValueIndent(questionToken),
+                questionToken,
               ),
               questionToken,
             );
@@ -397,6 +406,7 @@ export default createRule("indent", {
               calcMappingPairValueIndent(
                 node.value,
                 calcIndicatorValueIndent(colonToken),
+                colonToken,
               ),
               colonToken,
             );
