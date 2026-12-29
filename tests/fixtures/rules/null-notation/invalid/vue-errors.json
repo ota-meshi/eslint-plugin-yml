@@ -1,0 +1,12 @@
+[
+  {
+    "message": "Expected `null` instead of `~`.",
+    "line": 4,
+    "column": 6
+  },
+  {
+    "message": "Expected `null` instead of `Null`.",
+    "line": 8,
+    "column": 8
+  }
+]

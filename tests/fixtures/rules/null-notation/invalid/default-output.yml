@@ -1,0 +1,4 @@
+# null-notation/invalid/default-input.yml
+one:
+two: null
+three: null
