@@ -1,0 +1,4 @@
+# key-spacing/invalid/comment-after-colon02-input.yaml
+---
+{ "a": # c
+  1 }

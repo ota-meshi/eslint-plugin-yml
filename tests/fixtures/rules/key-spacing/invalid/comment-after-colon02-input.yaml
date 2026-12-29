@@ -1,0 +1,4 @@
+# {"options": [ { "beforeColon": false, "afterColon": false } ]}
+---
+{ "a": # c
+  1 }
