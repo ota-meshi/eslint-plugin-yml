@@ -1,0 +1,3 @@
+# flow-sequence-bracket-spacing/invalid/comment-after-opening-bracket-input.yml
+- [ # keep
+  value]

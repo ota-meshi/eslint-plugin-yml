@@ -1,0 +1,7 @@
+# {"options":["always", {"singleValue": false, "arraysInArrays": false, "objectsInArrays": false}]}
+- [ # keep
+  a]
+- [ # keep
+  [ a, b ], c ]
+- [ # keep
+  {a: b}, c ]

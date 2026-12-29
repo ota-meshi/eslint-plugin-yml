@@ -1,0 +1,9 @@
+# {}
+- [ # keep
+  value]
+- [ # keep
+]
+- [   # keep
+  x, y]
+- [value # keep
+]

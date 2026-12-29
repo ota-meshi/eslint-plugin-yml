@@ -258,7 +258,8 @@ export default createRule("flow-mapping-curly-spacing", {
         if (options.isOpeningCurlyBraceMustBeSpaced(spaced, second)) {
           if (!firstSpaced) reportRequiredBeginningSpace(node, openingToken);
         } else {
-          if (firstSpaced && second.type !== "Line")
+          // A comment must be separated from the brace by whitespace.
+          if (firstSpaced && !isCommentToken(second))
             reportNoBeginningSpace(node, openingToken);
         }
       }

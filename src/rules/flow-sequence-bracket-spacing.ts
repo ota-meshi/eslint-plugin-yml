@@ -1,6 +1,6 @@
 import type { AST } from "yaml-eslint-parser";
 import { createRule } from "../utils/index.js";
-import { isTokenOnSameLine } from "../utils/ast-utils.js";
+import { isCommentToken, isTokenOnSameLine } from "../utils/ast-utils.js";
 
 interface Schema1 {
   singleValue?: boolean;
@@ -218,7 +218,11 @@ export default createRule("flow-sequence-bracket-spacing", {
           if (!sourceCode.isSpaceBetween(first, second))
             reportRequiredBeginningSpace(node, first);
         } else {
-          if (sourceCode.isSpaceBetween(first, second))
+          // A comment must be separated from the bracket by whitespace.
+          if (
+            sourceCode.isSpaceBetween(first, second) &&
+            !isCommentToken(second)
+          )
             reportNoBeginningSpace(node, first);
         }
       }
