@@ -91,6 +91,9 @@ export default createRule("block-mapping-colon-indicator-newline", {
                 loc: colon.loc,
                 messageId: "unexpectedLinebreakAfterIndicator",
                 fix(fixer) {
+                  if (sourceCode.commentsExistBetween(colon, value)) {
+                    return null;
+                  }
                   const spaceCount =
                     value.loc.start.column - colon.loc.end.column;
                   if (

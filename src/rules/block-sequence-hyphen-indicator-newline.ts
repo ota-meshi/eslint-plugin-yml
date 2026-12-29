@@ -81,6 +81,9 @@ export default createRule("block-sequence-hyphen-indicator-newline", {
                 loc: hyphen.loc,
                 messageId: "unexpectedLinebreakAfterIndicator",
                 fix(fixer) {
+                  if (sourceCode.commentsExistBetween(hyphen, entry)) {
+                    return null;
+                  }
                   const spaceCount =
                     entry.loc.start.column - hyphen.loc.end.column;
                   if (

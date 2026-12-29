@@ -52,6 +52,9 @@ export default createRule("block-mapping-question-indicator-newline", {
                 loc: question.loc,
                 messageId: "unexpectedLinebreakAfterIndicator",
                 fix(fixer) {
+                  if (sourceCode.commentsExistBetween(question, key)) {
+                    return null;
+                  }
                   const spaceCount =
                     key.loc.start.column - question.loc.end.column;
                   if (spaceCount < 1 && key.loc.start.line < key.loc.end.line) {
