@@ -1,0 +1,6 @@
+# {"options": ["always"]}
+"e,e": "f,f"
+'i:i': 'j:j'
+"m|m": "n|n"
+'q{q': 'r{r'
+"u}u": "v}v"
