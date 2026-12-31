@@ -1,0 +1,21 @@
+# {"options": ["always", {"ignorePatterns": ["^keep"]}]}
+flow: {"e,e": "f,f", "i:i": "j:j", "m|m": "n|n", "q{q": "r{r", "u}u": "v}v"}
+compact: ["e,e": "f,f"]
+tagged: !!str "a,b"
+anchor: &a "a,b"
+leading: " a,b"
+trailing: "a,b "
+labels: "needs repro,needs info"
+tab: "a,b	c"
+colon: "a: b"
+end: "a:"
+comment: "a,b # text"
+ignored: "keep,quoted"
+duration: "1:20"
+escaped: "a,b\tc"
+multiline: "a,b
+  c"
+...
+%YAML 1.1
+---
+duration: "1:20"

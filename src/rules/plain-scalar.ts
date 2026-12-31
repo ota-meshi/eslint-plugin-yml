@@ -2,24 +2,18 @@ import { getStaticYAMLValue, parseForESLint } from "yaml-eslint-parser";
 import type { AST } from "yaml-eslint-parser";
 import { createRule } from "../utils/index.js";
 
+const BLOCK_MAPPING_SYMBOLS = new Set([":", "{", "}", ",", "|"]);
 const SYMBOLS = new Set([
-  // mapping
-  // "?",
-  ":",
-  "{",
-  "}",
   // sequence
   // "-",
   "[",
   "]",
-  ",",
   // anchor
   "&",
   "*",
   // comment
   "#",
   // literal
-  "|",
   "+",
   // tags
   // "!",
@@ -47,6 +41,40 @@ function isStringScalar(
   node: AST.YAMLScalar,
 ): node is AST.YAMLScalar & { value: string } {
   return typeof node.value === "string";
+}
+
+/**
+ * Only allow extra punctuation in compact, untagged block mapping entries.
+ */
+function canUseBlockMappingSymbols(
+  node: AST.YAMLDoubleQuotedScalar | AST.YAMLSingleQuotedScalar,
+): boolean {
+  if (
+    node.parent.type !== "YAMLPair" ||
+    node.loc.start.line !== node.loc.end.line ||
+    node.raw.slice(1, -1) !== node.value ||
+    // Keep multi-word text quoted and avoid colon-space mapping separators.
+    /\s/u.test(node.value) ||
+    // Keep potential YAML 1.1 sexagesimal numbers quoted across versions.
+    /^-?\d[\d_]*:/u.test(node.value)
+  ) {
+    return false;
+  }
+  // A compact pair in a flow sequence (e.g. ["a,b": "c,d"]) is
+  // represented by a block mapping, so check the enclosing collections too.
+  for (
+    let parent: AST.YAMLNode | null = node.parent.parent;
+    parent;
+    parent = parent.parent
+  ) {
+    if (
+      (parent.type === "YAMLMapping" || parent.type === "YAMLSequence") &&
+      parent.style === "flow"
+    ) {
+      return false;
+    }
+  }
+  return true;
 }
 
 export default createRule("plain-scalar", {
@@ -136,10 +164,17 @@ export default createRule("plain-scalar", {
       if (node.value !== node.value.trim()) {
         return false;
       }
+      let hasBlockMappingSymbols = false;
       for (let index = 0; index < node.value.length; index++) {
         const char = node.value[index];
         if (SYMBOLS.has(char)) {
           return false;
+        }
+        if (BLOCK_MAPPING_SYMBOLS.has(char)) {
+          if (index === 0 || index === node.value.length - 1) {
+            return false;
+          }
+          hasBlockMappingSymbols = true;
         }
         if (index === 0) {
           if (char === "-" || char === "?") {
@@ -156,6 +191,9 @@ export default createRule("plain-scalar", {
             }
           }
         }
+      }
+      if (hasBlockMappingSymbols && !canUseBlockMappingSymbols(node)) {
+        return false;
       }
       const parent =
         node.parent.type === "YAMLWithMeta" ? node.parent.parent : node.parent;
